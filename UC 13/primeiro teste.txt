@@ -1,0 +1,153 @@
+<html lang="PT-BR">
+<head>
+	<meta charset="UTF-8">
+	<title>My first Page</title>
+	</head>
+</head>
+<body bgcolor="#F0FFF0">
+     <h1 style="color:#2F4F4F">Olá mundo </h1>
+     <p style="color:#2F4F4F">meu nome eh Brenda <br> tenho 17 anos <br> e sou muito legal c: </p>
+ <img src="boon.jpg" alt=
+     "imagem legauzinha"
+     style="width:300px;
+     height: 200px;">
+</body>
+</html>
+--------------------------------------------------------
+<html lang="PT-BR">
+<head>
+	<meta charset="UTF-8">
+	<title> Livro mó bom </title>
+	</head>
+</head>
+<body bgcolor="#556B2F">
+     <h1>𝕬 𝕮𝖆𝖘𝖆 𝖆 𝕭𝖊𝖎𝖗𝖆 𝖉𝖔 𝕬𝖇𝖎𝖘𝖒𝖔</h1>
+     <p> O livro a casa a beira do abismo cont a história de 2 amigos que ápós viajarem para uma pequena comunidade irlandesa encontram uma casa em destroços, <br> e decidem se abrigar temporariamente lá. entretrando, eles encontrar um diário de um senhor que lá habitava, contando a história dele, que antes era taxado <br> de "louco", te mostrando assim o motivo da loucura dele. o livro há um final aberto, onde não é possível identificar se as experiencias desse senhor são reais <br> e realmente ocorreram, ou se são apenas alucinações de um "veho maluco". </p>
+</body>
+</html>
+-------------------------------------------------------------
+<html lang="PT-BR">
+<head>
+	<meta charset="UTF-8">
+	<title>My first Page</title>
+	</head>
+<style>
+   body {
+    background-image: url('jnhbgh.jpg');
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: 100% 100%;
+    }
+   </style>
+   </head>
+     <h1 style="color:#2F4F4F">Olá mundo </h1>
+     <p style="color:#2F4F4F">meu nome eh Brenda <br> tenho 17 anos <br> e sou muito legal c: </p>
+ <img src="boon.jpg" alt=
+     "imagem legauzinha"
+     style="width:300px;
+     height: 200px;">
+     <a href="https://pinterest.com/" target="_blank"><br>Acesi u sait</a>
+     <br>
+     <br>
+</body>
+</html>
+--------------------------------------------------------------
+<html lang="PT-BR">
+<head>
+    <meta charset="UTF-8">
+    <title> lista </title>
+    </head>
+</head>
+<body bgcolor="#556B2F">
+<style>
+    body {
+    background-image: url('gfs.jpg');
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: 100% 100%;
+    }
+</style>
+
+     <center><h1 style="color:#FFFFFF">Listinha links</h1>
+     
+</body>
+</html>
+ <a href="https://pinterest.com/" target="_blank"><br>primeiro site</a>
+ <br>
+ <a href="https://r9.whiteboardfox.com/" target="_blank"><br>segundo site</a>
+  <br>
+ <a href="https://mg.senac.br/" target="_blank"><br>terceiro site</a>
+  <br>
+ <a href="https://ibispaint.com/" target="_blank"><br>quarto site</a>
+  <br>
+ <a href="https://github.com//" target="_blank"><br>quinto site</a>
+ <br>
+ <br>
+ <a href="https://deviantart.com//" target="_blank">
+    <img src ="img1.jpg" style = "width: 100px; height: 100px;">
+</a>
+<br>
+<br>
+ <a href="https://cinemais.com//" target="_blank">
+    <img src ="img2.jpg" style = "width: 100px; height: 100px;">
+</a>
+<br>
+<br>
+ <a href="https://lingscars.com//" target="_blank">
+    <img src ="img3.jpg" style = "width: 100px; height: 100px;">
+</a>
+<br>
+<br>
+ <a href="https://murdoku.com//" target="_blank">
+    <img src ="img4.jpg" style = "width: 100px; height: 100px;">
+</a>
+<br>
+<br>
+ <a href="https://booking.com//" target="_blank">
+    <img src ="img5.jpg" style = "width: 100px; height: 100px;">
+</a>
+</center>
+---------------------------------------------------------------------
+<!DOCTYPE html>
+<html lang=pt-br>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+</head>
+<body>
+<ul style="list-style-type: square;">
+    <li> Cafezes </li>
+    <li> Arrozes </li>
+    <li> Bala </li>
+    <li> Cafeze </li>
+
+<ul/>
+<hr>
+<ol type="I">
+    <li>Calça</li>
+    <li> Bonezes </li>
+    <li> Touretezes </li>
+    <li> Maioneses </li>
+
+</body>
+</html>
+--------------------------------------------------------------------------
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+</head>
+<body>
+    <ul style="list-style-type: square;">
+    <li><a href="https://www.adorocinema.com/filmes/filme-240013/"target="blank"> 4 Vidas de um Cachorro </li>
+    <li><a href="https://www.adorocinema.com/filmes/filme-58944/" target="blank"> O Segredo dos Animais </li>
+    <li><a href="https://www.adorocinema.com/filmes/filme-59897/" target="blank"> O Bicho vai Pegar </li>
+    <li><a href="https://www.adorocinema.com/filmes/filme-27791/" target="blank"> A Fuga das Galinhas </li>
+    <li><a href="https://www.adorocinema.com/filmes/filme-56798/" target="blank"> O Galinho chicken Little </li>
+
+
+</body>
+</html>

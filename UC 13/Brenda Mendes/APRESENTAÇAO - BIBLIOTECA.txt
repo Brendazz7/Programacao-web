@@ -1,0 +1,5 @@
+Durante a visita à biblioteca do Senac, foi identificado um problema relacionado à catalogação e organização dos livros nas estantes. 
+Observou-se que os livros recebiam códigos de identificação com grande espaçamento numérico entre eles, o que gerava a impressão de códigos aleatórios. 
+Esse padrão dificultava a organização lógica nas prateleiras, a localização rápida dos livros, o processo de recatalogação e o controle do espaço físico. 
+Diante desse cenário, a equipe decidiu desenvolver um sistema de recadastro e reorganização de livros, 
+contendo funcionalidades de login, busca, edição de dados, recatalogação e histórico de alterações.

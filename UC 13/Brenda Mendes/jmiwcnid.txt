@@ -1,0 +1,429 @@
+errado 
+            ttk.Label(janela_add, text='ID: ').pack(pady=(20,5))
+            entrada_id = ttk.Entry(janela, width=25)
+            entrada_id.pack
+
+            ttk.Label(janela_add, text='Nome: ').pack(pady=(20,5))
+            entrada_nome = ttk.Entry(janela, width=25)
+            entrada_nome.pack
+
+            ttk.Label(janela_add, text='Qantidade: ').pack(pady=(20,5))
+            entrada_quantidade = ttk.Entry(janela, width=25)
+            entrada_quantidade.pack
+
+            ttk.Label(janela_add, text='Preço: ').pack(pady=(20,5))
+            entrada_preço = ttk.Entry(janela, width=25)
+            entrada_preço.pack
+
+            def salvar():
+                id = entrada_id.get().trip().upper()
+                nome = entrada_nome.get().stip()
+                try:
+                    qtd = int(entrada_quantidade.get())
+                    preco = float(entrada_preço.get().replace(','',''.'))
+                except:
+                    messagebox.showerror('ERRO', 'Valores Inválidos.')
+                    return
+                if not id or not nome:
+                    messagebox.showwarning('Atenção', 'Código e Nome são obrigatórios')
+                    return
+                try:
+                    cursor = self.conn.cursor()
+                    cursor.execute('INSERT  INTO  produtos (id, nome, quantidade, preco) VALUES (?, ?, ?, ?)' 
+                                   (id, nome, qtd, preco))
+                    self.conn.commit()
+                    self.atualizar_tabela()
+                    janela_add.destroy()
+                    messagebox.showinfo('Sucesso!', 'f Produto {nome} cadastrado!')
+                except sqlite3.IntegrityError:
+                    messagebox.showerror('Erro', 'Este ID já existe!')
+                    ttk.Button(janela_add, text='Salvar', command=salvar).pack(pady=25)
+
+            def editar_produto(self):messagebox.showinfo('Em desenvolvimento... Já termino')
+            def excluir_produto(self):messagebox.showinfo('Em desenvolvimento... Já termino')
+            def entrada_estoque(self):messagebox.showinfo('Em desenvolvimento... Já termino')
+            def saida_estoque(self):messagebox.showinfo('Em desenvolvimento... Já termino')
+            def sair_produto(self): self.janela_main.quit()
+
+certo
+
+import sqlite3
+import tkinter as tk
+from tkinter import ttk, messagebox, simpledialog
+import os
+from datetime import datetime
+
+DB_FILE = 'estoque.db'
+
+# Função de segurança (observação: em produção, use hashing real como bcrypt)
+def hash_senha(senha):
+    return senha  # ⚠️ Apenas para demonstração - use hashlib/bcrypt em produção
+
+# Janela de Login
+class JanelaLogin:  # Correção: nome da classe em PascalCase
+    def __init__(self, janela):
+        self.janela = janela
+        self.janela.geometry('400x300')
+        self.janela.title('LOGIN')
+        self.janela.resizable(False, False)
+        self.janela.eval('tk::PlaceWindow . center')
+
+        # Criação do frame
+        frame_principal = ttk.Frame(self.janela, padding='30 40')
+        frame_principal.pack(fill="both", expand=True)
+
+        ttk.Label(frame_principal, text='Login Controle de Estoque', font=('Arial', 14, 'bold'))\
+           .grid(row=0, column=0, columnspan=2, pady=(0, 25), sticky='ew')
+        
+        ttk.Label(frame_principal, text='USUÁRIO: ').grid(row=1, column=0, sticky='e', pady=8)
+        self.usuario_var = tk.StringVar(value='admin')
+        entrada_usuario = ttk.Entry(frame_principal, textvariable=self.usuario_var, width=25)
+        entrada_usuario.grid(row=1, column=1, pady=8, sticky='w')
+
+        ttk.Label(frame_principal, text="SENHA: ").grid(row=2, column=0, sticky='e', pady=8)
+        self.senha_var = tk.StringVar()
+        self.entrada_senha = ttk.Entry(frame_principal, textvariable=self.senha_var, width=25, show='*')
+        self.entrada_senha.grid(row=2, column=1, pady=8, sticky='w')
+
+        # Botões
+        btn_frame = ttk.Frame(frame_principal)
+        btn_frame.grid(row=4, column=0, columnspan=2, pady=8, sticky='ew')
+        ttk.Button(btn_frame, text='ENTRAR', command=self.verificar_login).pack(side='left')  # ⚠️ Adicionado command
+        ttk.Button(btn_frame, text='SAIR', command=self.janela.quit).pack(side='left', padx=10)
+
+        # Logar com Enter
+        self.entrada_senha.bind('<Return>', lambda e: self.verificar_login())
+        
+        style = ttk.Style()
+        style.configure('Accent.TButton', font=('Arial', 10, 'bold'))  # Correção: nome do estilo
+        self.entrada_senha.focus()
+
+    def verificar_login(self):
+        usuario = self.usuario_var.get().strip()
+        senha = self.senha_var.get().strip()
+
+        if usuario == 'admin' and senha == '123456789':
+            messagebox.showinfo('Bem-vindo!', f'Login realizado com sucesso!\nOlá, {usuario}!')
+            self.janela.destroy()
+            abrir_sistema_estoque()
+        else:
+            messagebox.showerror('Erro de login', 'Usuário ou senha incorretos!')
+            self.senha_var.set("")
+            self.entrada_senha.focus()
+
+
+# Classe Principal do Sistema de Estoque
+class EstoqueApp:
+    def __init__(self, janela_main):
+        self.janela_main = janela_main
+        self.janela_main.title('Controle de Estoque')
+        self.janela_main.geometry('950x650')
+        self.janela_main.minsize(800, 600)
+
+        # ⚠️ Correção: usar 'conn' consistentemente em todo o código
+        self.conn = sqlite3.connect(DB_FILE)
+        self.criar_tabelas()
+        self.criar_interface()
+
+        style = ttk.Style()
+        style.configure('Treeview.Heading', font=('Arial', 10, 'bold'))
+        style.configure('Treeview', rowheight=26, font=('Arial', 10))
+
+    def criar_tabelas(self):
+        cursor = self.conn.cursor()
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS produtos(
+                id TEXT PRIMARY KEY,
+                nome TEXT NOT NULL,
+                quantidade INTEGER NOT NULL,
+                preco REAL NOT NULL
+            )
+        ''')
+        self.conn.commit()
+
+    def criar_interface(self):
+        # Frame de botões
+        frame_botoes = ttk.Frame(self.janela_main, padding='10')
+        frame_botoes.pack(fill='x')  # ⚠️ Correção: 'x' ao invés de 'k'
+
+        botoes = [
+            ('Novo produto', self.novo_produto),
+            ('Editar produto', self.editar_produto),
+            ('Excluir produto', self.excluir_produto),
+            ('Entrada', self.entrada_estoque),
+            ('Saída', self.saida_estoque),
+            ('Atualizar', self.atualizar_tabela),
+            ('Sair', self.sair_sistema),
+        ]
+        for texto, cmd in botoes:
+            ttk.Button(frame_botoes, text=texto, command=cmd).pack(side='left', padx=5)
+
+        # Tabela
+        frame_tabela = ttk.Frame(self.janela_main, padding='10')
+        frame_tabela.pack(fill='both', expand=True)
+
+        # ⚠️ Correção: usar 'preco' sem acento para coincidir com o banco de dados
+        colunas = ('id', 'nome', 'quantidade', 'preco')
+        self.tree = ttk.Treeview(frame_tabela, columns=colunas, show='headings', selectmode='browse')
+
+        self.tree.heading('id', text='Código')
+        self.tree.heading('nome', text='Nome do Produto')
+        self.tree.heading('quantidade', text='Quantidade')
+        self.tree.heading('preco', text='Preço (R$)')  # ⚠️ Heading com acento, coluna sem
+
+        self.tree.column('id', width=80, anchor='center')
+        self.tree.column('nome', width=250)
+        self.tree.column('quantidade', width=100, anchor='center')
+        self.tree.column('preco', width=100, anchor='e')  # ⚠️ Alinhamento à direita para valores monetários
+
+        scrollbar = ttk.Scrollbar(frame_tabela, orient='vertical', command=self.tree.yview)
+        self.tree.configure(yscrollcommand=scrollbar.set)
+
+        self.tree.pack(side='left', fill='both', expand=True)
+        scrollbar.pack(side='right', fill='y')
+
+        # Barra de status
+        self.status_var = tk.StringVar(value='Pronto')
+        ttk.Label(self.janela_main, textvariable=self.status_var, relief='sunken', anchor='w')\
+           .pack(side='bottom', fill='x')
+
+        self.atualizar_tabela()
+
+    def atualizar_tabela(self):
+        """Atualiza a Treeview com os dados do banco"""
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+        
+        cursor = self.conn.cursor()
+        # ⚠️ Correção: usar 'preco' sem acento (nome real da coluna no banco)
+        cursor.execute('SELECT id, nome, quantidade, preco FROM produtos ORDER BY nome')
+        
+        for row in cursor.fetchall():
+            # Formata o preço com 2 casas decimais
+            self.tree.insert("", 'end', values=(row[0], row[1], row[2], f'R$ {row[3]:.2f}'))
+        
+        # Atualiza status
+        cursor.execute('SELECT COUNT(*) FROM produtos')
+        total = cursor.fetchone()[0]
+        self.status_var.set(f'Total de produtos: {total} | Base: {DB_FILE}')
+
+    def get_produto_selecionado(self):
+        """Retorna o ID e dados do produto selecionado"""
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showwarning('Atenção', 'Selecione um produto na tabela!')
+            return None
+        
+        valores = self.tree.item(sel[0])['values']
+        id_produto = valores[0]
+        
+        cursor = self.conn.cursor()
+        # ⚠️ Correção: sintaxe SQL correta e nome da coluna
+        cursor.execute('SELECT nome, quantidade, preco FROM produtos WHERE id=?', (id_produto,))
+        row = cursor.fetchone()
+        
+        if row:
+            return id_produto, {'nome': row[0], 'quantidade': row[1], 'preco': row[2]}
+        return None
+
+    def novo_produto(self):
+        """Janela para adicionar novo produto"""
+        janela_add = tk.Toplevel(self.janela_main)
+        janela_add.title('Adicionar Produto')
+        janela_add.geometry('400x400')
+        janela_add.transient(self.janela_main)
+        janela_add.grab_set()
+        janela_add.resizable(False, False)
+
+        # Campos do formulário - ⚠️ Correção: usar janela_add como parent
+        ttk.Label(janela_add, text='Código (ID): *').pack(pady=(20, 5))
+        entrada_id = ttk.Entry(janela_add, width=30)
+        entrada_id.pack(pady=5)
+
+        ttk.Label(janela_add, text='Nome do Produto: *').pack(pady=(10, 5))
+        entrada_nome = ttk.Entry(janela_add, width=30)
+        entrada_nome.pack(pady=5)
+
+        ttk.Label(janela_add, text='Quantidade: *').pack(pady=(10, 5))
+        entrada_quantidade = ttk.Entry(janela_add, width=30)
+        entrada_quantidade.pack(pady=5)
+
+        ttk.Label(janela_add, text='Preço (R$): *').pack(pady=(10, 5))
+        entrada_preco = ttk.Entry(janela_add, width=30)
+        entrada_preco.pack(pady=5)
+
+        def salvar():
+            # ⚠️ Correção: .strip() ao invés de .trip()/.stip()
+            id_prod = entrada_id.get().strip().upper()
+            nome = entrada_nome.get().strip()
+            
+            try:
+                qtd = int(entrada_quantidade.get())
+                # ⚠️ Correção: substituir vírgula por ponto para float
+                preco_str = entrada_preco.get().replace(',', '.')
+                preco = float(preco_str)
+            except ValueError:
+                messagebox.showerror('Erro', 'Quantidade deve ser inteiro e Preço deve ser número válido!')
+                return
+
+            if not id_prod or not nome:
+                messagebox.showwarning('Atenção', 'Código e Nome são obrigatórios!')
+                return
+
+            try:
+                cursor = self.conn.cursor()
+                # ⚠️ Correção: sintaxe correta do INSERT com vírgula antes dos parâmetros
+                cursor.execute(
+                    'INSERT INTO produtos (id, nome, quantidade, preco) VALUES (?, ?, ?, ?)',
+                    (id_prod, nome, qtd, preco)
+                )
+                self.conn.commit()
+                self.atualizar_tabela()
+                janela_add.destroy()
+                # ⚠️ Correção: f-string correta
+                messagebox.showinfo('Sucesso!', f'Produto "{nome}" cadastrado com sucesso!')
+            except sqlite3.IntegrityError:
+                messagebox.showerror('Erro', 'Este ID/Código já existe!')
+
+        # ⚠️ Correção: botão fora da função salvar
+        ttk.Button(janela_add, text='💾 Salvar', command=salvar, style='Accent.TButton').pack(pady=25)
+        entrada_id.focus()
+
+    def editar_produto(self):
+        """Editar produto selecionado"""
+        resultado = self.get_produto_selecionado()
+        if not resultado:
+            return
+        
+        id_prod, dados = resultado
+        
+        janela_edit = tk.Toplevel(self.janela_main)
+        janela_edit.title(f'Editar: {dados["nome"]}')
+        janela_edit.geometry('400x350')
+        janela_edit.transient(self.janela_main)
+        janela_edit.grab_set()
+
+        ttk.Label(janela_edit, text='Nome do Produto:').pack(pady=(20, 5))
+        entry_nome = ttk.Entry(janela_edit, width=30)
+        entry_nome.pack(pady=5)
+        entry_nome.insert(0, dados['nome'])
+
+        ttk.Label(janela_edit, text='Quantidade:').pack(pady=(10, 5))
+        entry_qtd = ttk.Entry(janela_edit, width=30)
+        entry_qtd.pack(pady=5)
+        entry_qtd.insert(0, str(dados['quantidade']))
+
+        ttk.Label(janela_edit, text='Preço (R$):').pack(pady=(10, 5))
+        entry_preco = ttk.Entry(janela_edit, width=30)
+        entry_preco.pack(pady=5)
+        entry_preco.insert(0, f'{dados["preco"]:.2f}')
+
+        def atualizar():
+            try:
+                nome = entry_nome.get().strip()
+                qtd = int(entry_qtd.get())
+                preco = float(entry_preco.get().replace(',', '.'))
+                
+                if not nome:
+                    messagebox.showwarning('Atenção', 'Nome é obrigatório!')
+                    return
+                
+                cursor = self.conn.cursor()
+                cursor.execute(
+                    'UPDATE produtos SET nome=?, quantidade=?, preco=? WHERE id=?',
+                    (nome, qtd, preco, id_prod)
+                )
+                self.conn.commit()
+                self.atualizar_tabela()
+                janela_edit.destroy()
+                messagebox.showinfo('Sucesso!', 'Produto atualizado!')
+            except ValueError:
+                messagebox.showerror('Erro', 'Valores inválidos!')
+
+        ttk.Button(janela_edit, text='✅ Atualizar', command=atualizar).pack(pady=20)
+
+    def excluir_produto(self):
+        """Excluir produto selecionado"""
+        resultado = self.get_produto_selecionado()
+        if not resultado:
+            return
+        
+        id_prod, dados = resultado
+        
+        confirm = messagebox.askyesno('Confirmar Exclusão', 
+                                     f'Tem certeza que deseja excluir "{dados["nome"]}"?')
+        if confirm:
+            cursor = self.conn.cursor()
+            cursor.execute('DELETE FROM produtos WHERE id=?', (id_prod,))
+            self.conn.commit()
+            self.atualizar_tabela()
+            messagebox.showinfo('Excluído', 'Produto removido com sucesso!')
+
+    def entrada_estoque(self):
+        """Registrar entrada de mercadoria"""
+        resultado = self.get_produto_selecionado()
+        if not resultado:
+            return
+        
+        id_prod, dados = resultado
+        
+        qtd_entrada = simpledialog.askinteger('Entrada de Estoque', 
+                                              f'Quantidade a adicionar em "{dados["nome"]}":',
+                                              minvalue=1)
+        if qtd_entrada:
+            nova_qtd = dados['quantidade'] + qtd_entrada
+            cursor = self.conn.cursor()
+            cursor.execute('UPDATE produtos SET quantidade=? WHERE id=?', (nova_qtd, id_prod))
+            self.conn.commit()
+            self.atualizar_tabela()
+            messagebox.showinfo('Entrada Registrada', f'+{qtd_entrada} unidades adicionadas!')
+
+    def saida_estoque(self):
+        """Registrar saída de mercadoria"""
+        resultado = self.get_produto_selecionado()
+        if not resultado:
+            return
+        
+        id_prod, dados = resultado
+        
+        qtd_saida = simpledialog.askinteger('Saída de Estoque', 
+                                            f'Quantidade a remover de "{dados["nome"]}":',
+                                            minvalue=1, maxvalue=dados['quantidade'])
+        if qtd_saida:
+            nova_qtd = dados['quantidade'] - qtd_saida
+            cursor = self.conn.cursor()
+            cursor.execute('UPDATE produtos SET quantidade=? WHERE id=?', (nova_qtd, id_prod))
+            self.conn.commit()
+            self.atualizar_tabela()
+            messagebox.showinfo('Saída Registrada', f'-{qtd_saida} unidades removidas!')
+
+    def sair_sistema(self):
+        """Encerrar o sistema"""
+        if messagebox.askyesno('Sair', 'Deseja realmente encerrar o sistema?'):
+            self.conn.close()
+            self.janela_main.quit()
+
+    def __del__(self):
+        """Garantir fechamento da conexão ao destruir o objeto"""
+        if hasattr(self, 'conn'):
+            self.conn.close()
+
+
+def abrir_sistema_estoque():
+    """Inicializa a aplicação principal"""
+    janela = tk.Tk()
+    app = EstoqueApp(janela)
+    # Centralizar janela
+    janela.update_idletasks()
+    largura = janela.winfo_width()
+    altura = janela.winfo_height()
+    x = (janela.winfo_screenwidth() // 2) - (largura // 2)
+    y = (janela.winfo_screenheight() // 2) - (altura // 2)
+    janela.geometry(f'{largura}x{altura}+{x}+{y}')
+    janela.mainloop()
+
+
+if __name__ == '__main__':
+    janela = tk.Tk()
+    app = JanelaLogin(janela)  # ⚠️ Correção: nome da classe
+    janela.mainloop()
